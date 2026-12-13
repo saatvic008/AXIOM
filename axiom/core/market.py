@@ -6,11 +6,19 @@ class Market:
     The central market for AXIOM. 
     Maintains a Limit Order Book (LOB) and handles order matching.
     """
-    def __init__(self):
+    def __init__(self, tax_rate=0.0):
         self.bids = []  # Sorted high to low: (price, quantity, agent_id)
         self.asks = []  # Sorted low to high: (price, quantity, agent_id)
         self.trade_history = []
         self.last_price = 100.0  # Initial reference price
+        self.tax_rate = tax_rate
+        self.total_tax_collected = 0.0
+
+    def clear(self, mode="double_auction"):
+        """Dispatch clearing to the configured market mechanism."""
+        if mode == "walrasian":
+            return self.clear_walrasian()
+        return self.clear_double_auction()
 
     def submit_order(self, order_type, price, quantity, agent_id):
         """
@@ -40,12 +48,15 @@ class Market:
             # Here we'll use the mid-price for the double auction
             match_price = (bid['price'] + ask['price']) / 2.0
             match_qty = min(bid['quantity'], ask['quantity'])
-            
+            tax = round(match_price * match_qty * self.tax_rate, 4)
+            self.total_tax_collected += tax
+
             trade = {
                 "price": match_price,
                 "quantity": match_qty,
                 "buyer_id": bid['agent_id'],
-                "seller_id": ask['agent_id']
+                "seller_id": ask['agent_id'],
+                "tax": tax,
             }
             executed_trades.append(trade)
             self.trade_history.append(trade)
@@ -126,11 +137,14 @@ class Market:
                 break
                 
             qty = min(bid['quantity'], ask['quantity'], remaining_qty)
+            tax = round(best_p * qty * self.tax_rate, 4)
+            self.total_tax_collected += tax
             trade = {
                 "price": best_p,
                 "quantity": qty,
                 "buyer_id": bid['agent_id'],
-                "seller_id": ask['agent_id']
+                "seller_id": ask['agent_id'],
+                "tax": tax,
             }
             executed_trades.append(trade)
             self.trade_history.append(trade)

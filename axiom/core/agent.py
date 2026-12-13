@@ -6,10 +6,10 @@ class AxiomAgent(Agent):
     Base agent class for AXIOM. 
     Provides the interface for observation, action, and reward reception.
     """
-    def __init__(self, unique_id, model, risk_type="RiskNeutral"):
+    def __init__(self, unique_id, model, risk_type="RiskNeutral", initial_inventory=5):
         super().__init__(unique_id, model)
         self.wealth = 100.0  # Initial starting wealth
-        self.inventory = 0   # Units of the asset held
+        self.inventory = initial_inventory   # Units of the asset held
         self.last_reward = 0.0
         self.type = "Base"
         self.risk_type = risk_type
@@ -118,6 +118,30 @@ class Contrarian(AxiomAgent):
             # Price is high, sell
             if self.inventory > 0:
                 self.model.market.submit_order('sell', current_price * 0.99, 1, self.unique_id)
+
+class NoiseTrader(AxiomAgent):
+    """
+    Zero-Intelligence (ZI) trader that submits random buy/sell limit orders
+    around the current market price, providing baseline liquidity and price discovery.
+    """
+    def __init__(self, unique_id, model, volatility=0.03):
+        super().__init__(unique_id, model)
+        self.type = "NoiseTrader"
+        self.volatility = volatility
+
+    def act(self):
+        current_price = self.model.market.last_price
+        side = self.model.random.choice(['buy', 'sell'])
+        # Random price perturbation around current market price
+        noise = self.model.random.gauss(0, self.volatility)
+        limit_price = max(1.0, round(current_price * (1.0 + noise), 2))
+        qty = self.model.random.randint(1, 2)
+
+        if side == 'buy' and self.wealth >= limit_price * qty:
+            self.model.market.submit_order('buy', limit_price, qty, self.unique_id)
+        elif side == 'sell' and self.inventory >= qty:
+            self.model.market.submit_order('sell', limit_price, qty, self.unique_id)
+
 
 class RLAgent(AxiomAgent):
     """

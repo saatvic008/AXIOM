@@ -1,0 +1,12 @@
+mesa<3.0
+ray[rllib]
+torch
+gymnasium
+networkx
+fastapi
+uvicorn
+httpx
+dash
+pandas
+numpy
+plotly
