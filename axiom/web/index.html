@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AXIOM market simulator</title>
+    <meta
+      name="description"
+      content="A live multi-agent market with a real order book, exact accounting and PPO traders."
+    />
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script type="module" src="/static/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the market</a>
+    <header class="masthead">
+      <div>
+        <h1>AXIOM</h1>
+        <p>
+          Rule-based and reinforcement learning traders share one order book. Change the economy
+          while it runs, and see who gains and who pays.
+        </p>
+      </div>
+      <nav aria-label="Page">
+        <a href="#evaluation">Results</a>
+        <a href="#guide">How it works</a>
+        <a href="/docs">API reference</a>
+        <a href="https://github.com/saatvic008/AXIOM">Source code</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <div id="notice" class="notice" role="alert" hidden>
+        <p id="notice-text"></p>
+        <button type="button" id="notice-action"></button>
+      </div>
+
+      <section class="transport" aria-label="Run controls">
+        <button type="button" id="play" class="primary" disabled>Start</button>
+        <button type="button" id="step" disabled>Step once</button>
+        <button type="button" id="reset" disabled>Reset</button>
+        <label class="inline" for="speed">
+          Speed
+          <select id="speed">
+            <option value="1">1 step at a time</option>
+            <option value="5" selected>5 steps at a time</option>
+            <option value="20">20 steps at a time</option>
+          </select>
+        </label>
+        <p id="status" role="status">Opening the market</p>
+      </section>
+
+      <dl class="readings" aria-label="Current readings">
+        <div><dt>Last price</dt><dd id="r-price">–</dd></div>
+        <div><dt>Units traded</dt><dd id="r-volume">–</dd></div>
+        <div><dt>Gini coefficient</dt><dd id="r-gini">–</dd></div>
+        <div><dt>Tax collected</dt><dd id="r-tax">–</dd></div>
+      </dl>
+
+      <div class="floor">
+        <section class="ring" aria-labelledby="ring-title">
+          <h2 id="ring-title">Who trades with whom</h2>
+          <p class="hint">
+            Each dot is an agent, sized by net worth. Strong lines are the latest trades, faint
+            lines are all trades so far.
+          </p>
+          <div id="network" class="network"></div>
+        </section>
+        <div class="stack">
+          <section aria-labelledby="price-title">
+            <h2 id="price-title">Market price</h2>
+            <p class="hint">
+              The fundamental value is what a unit is really worth. Only random traders get a noisy private
+              estimate of it. The other rules and PPO never see it.
+            </p>
+            <div id="price" class="chart tall"></div>
+            <h3>Units traded per step</h3>
+            <div id="volume" class="chart short"></div>
+          </section>
+        </div>
+      </div>
+
+      <section class="interventions" aria-labelledby="act-title">
+        <h2 id="act-title">Intervene</h2>
+        <div class="acts">
+          <form data-kind="tax">
+            <h3>Transaction tax</h3>
+            <p>Sellers pay a share of every trade.</p>
+            <label>Rate, % <input name="rate" type="number" min="0" max="20" step="0.1" value="1" required /></label>
+            <label class="check"><input name="redistribute" type="checkbox" /> Share it equally</label>
+            <button>Set tax</button>
+          </form>
+          <form data-kind="stimulus">
+            <h3>Stimulus</h3>
+            <p>New money is created and paid out.</p>
+            <label>Amount each <input name="amount" type="number" min="1" max="10000" step="1" value="200" required /></label>
+            <label>To
+              <select name="target">
+                <option value="bottom">Poorer half</option>
+                <option value="all">Everyone</option>
+              </select>
+            </label>
+            <button>Pay stimulus</button>
+          </form>
+          <form data-kind="supply_shock">
+            <h3>Supply shock</h3>
+            <p>Every holding is scaled, rounding down.</p>
+            <label>New supply, % of old <input name="multiplier" type="number" min="0" max="300" step="5" value="50" required /></label>
+            <button>Change supply</button>
+          </form>
+          <form data-kind="price_shock">
+            <h3>Price shock</h3>
+            <p>The hidden value moves. The market has to find out.</p>
+            <label>New value, % of old <input name="multiplier" type="number" min="20" max="300" step="5" value="70" required /></label>
+            <button>Shock value</button>
+          </form>
+          <form data-kind="clearing_mode">
+            <h3>Clearing</h3>
+            <p>How orders are matched.</p>
+            <label>Mechanism
+              <select name="mode">
+                <option value="call_auction">Call auction</option>
+                <option value="double_auction">Continuous double auction</option>
+              </select>
+            </label>
+            <button>Switch clearing</button>
+          </form>
+        </div>
+        <ol id="log" class="log" aria-label="Interventions so far"></ol>
+      </section>
+
+      <div class="pair">
+        <section aria-labelledby="worth-title">
+          <h2 id="worth-title">Portfolio value by strategy</h2>
+          <p class="hint">Average cash plus inventory at the market price.</p>
+          <div id="worth" class="chart tall"></div>
+        </section>
+        <section aria-labelledby="gini-title">
+          <h2 id="gini-title">Inequality</h2>
+          <p class="hint">Gini coefficient of net worth. 0 means everyone is equally rich.</p>
+          <div id="gini" class="chart tall"></div>
+        </section>
+      </div>
+
+      <section aria-labelledby="dist-title">
+        <h2 id="dist-title">Wealth distribution</h2>
+        <p class="hint">One dot per agent. The line marks what everyone started with.</p>
+        <div id="distribution" class="chart dist"></div>
+        <details>
+          <summary>Show every account as a table</summary>
+          <div class="scroll">
+            <table id="accounts">
+              <thead>
+                <tr>
+                  <th scope="col">Agent</th><th scope="col">Strategy</th>
+                  <th scope="col">Cash</th><th scope="col">Units</th>
+                  <th scope="col">Net worth</th><th scope="col">Trading return</th>
+                  <th scope="col">Realized</th><th scope="col">Unrealized</th>
+                  <th scope="col">Transfers</th><th scope="col">Tax paid</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
+        <p id="audit" class="audit"></p>
+      </section>
+
+      <section class="setup" aria-labelledby="setup-title">
+        <h2 id="setup-title">Set up a new market</h2>
+        <form id="setup">
+          <fieldset>
+            <legend>Agents</legend>
+            <label>Random <input name="num_random" type="number" min="0" max="60" value="16" required /></label>
+            <label>Trend followers <input name="num_trend" type="number" min="0" max="40" value="10" required /></label>
+            <label>Contrarians <input name="num_contrarian" type="number" min="0" max="40" value="10" required /></label>
+            <label>Market makers <input name="num_market_maker" type="number" min="0" max="10" value="0" required /></label>
+            <label>PPO traders <input name="num_ppo" type="number" min="0" max="8" value="4" required aria-describedby="ppo-note" /></label>
+          </fieldset>
+          <fieldset>
+            <legend>Market</legend>
+            <label>Starting cash <input name="initial_cash" type="number" min="0" max="100000" step="100" value="1000" required /></label>
+            <label>Starting units <input name="initial_inventory" type="number" min="0" max="1000" value="10" required /></label>
+            <label>Value volatility, % per step <input name="fundamental_volatility" type="number" min="0" max="5" step="0.1" value="1" required /></label>
+            <label>Seed <input name="seed" type="number" min="0" max="2147483647" value="42" required /></label>
+            <label>Clearing
+              <select name="clearing_mode">
+                <option value="double_auction">Continuous double auction</option>
+                <option value="call_auction">Call auction</option>
+              </select>
+            </label>
+          </fieldset>
+          <p id="ppo-note" class="hint"></p>
+          <button class="primary">Open this market</button>
+        </form>
+      </section>
+
+      <section id="evaluation" aria-labelledby="eval-title">
+        <h2 id="eval-title">Recorded results on held-out markets</h2>
+        <p class="hint" id="eval-intro">Loading recorded results</p>
+        <div id="eval-charts" class="eval"></div>
+        <details id="eval-details" hidden>
+          <summary>Show the numbers as a table</summary>
+          <div class="scroll"><table id="eval-table"></table></div>
+        </details>
+      </section>
+
+      <section id="guide" class="guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">How it works</h2>
+        <p>
+          Each step, agents act in random order. They post limit orders, and an order needs cash or
+          units set aside to back it. Nobody can borrow or sell short. A trade happens when a buyer
+          offers at least what a seller asks, at the price of the order that was there first.
+        </p>
+        <dl>
+          <dt>Random</dt>
+          <dd>Buys or sells at a noisy private estimate that leans toward the hidden value.</dd>
+          <dt>Trend follower</dt>
+          <dd>Buys when the price is above its moving average and sells when it is below.</dd>
+          <dt>Contrarian</dt>
+          <dd>Does the opposite.</dd>
+          <dt>Market maker</dt>
+          <dd>Quotes 1% behind the last price and waits for others to trade.</dd>
+          <dt>PPO</dt>
+          <dd>
+            A small neural network trained by trial and error to raise its own portfolio value. It
+            sees prices, the order book and its own account.
+          </dd>
+          <dt>Trading return</dt>
+          <dd>Change in cash plus inventory at market price. Stimulus and tax shares are left out.</dd>
+          <dt>Realized and unrealized</dt>
+          <dd>Profit locked in by selling, and paper profit on units still held.</dd>
+          <dt>Gini coefficient</dt>
+          <dd>Inequality of net worth, from 0 (equal) toward 1 (one agent owns everything).</dd>
+        </dl>
+        <p>
+          This is a toy economy with one asset and invented agents. It shows how rules interact. It
+          does not predict real markets and is not financial advice.
+        </p>
+      </section>
+    </main>
+    <noscript><p class="notice">This dashboard needs JavaScript. The API works without it.</p></noscript>
+  </body>
+</html>
