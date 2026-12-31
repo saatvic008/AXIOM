@@ -1,1 +1,1 @@
-"""Statistical analysis and research reporting for AXIOM simulations."""
+"""Metrics and run reports."""

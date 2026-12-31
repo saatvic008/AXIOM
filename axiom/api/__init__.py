@@ -1,1 +1,1 @@
-"""FastAPI service for AXIOM simulation control, God Mode interventions, and analytics."""
+"""HTTP API and dashboard server."""

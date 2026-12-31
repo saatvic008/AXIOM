@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1"
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy
+      - name: Tests with coverage (fails under 85%)
+        run: uv run pytest -m "not rl and not e2e" --cov --cov-report=term-missing
+      - name: Reproducible simulation
+        run: |
+          uv run axiom simulate --steps 300 --ppo 4 --tax 0.01 --seed 7 --json > first.json
+          uv run axiom simulate --steps 300 --ppo 4 --tax 0.01 --seed 7 --json > second.json
+          cmp first.json second.json
+          uv run axiom simulate --steps 300 --ppo 4 --tax 0.01 --seed 7
+
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync
+      - run: uv run playwright install --with-deps chrome
+      - run: uv run pytest -m e2e
+
+  reinforcement-learning:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --extra rl
+      - name: Environment tests, short PPO training, checkpoint reload, evaluation
+        run: uv run pytest -m rl
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t axiom .
+      - name: Smoke test with the limits of the free hosting plan
+        run: |
+          docker run -d --name axiom -p 8000:8000 --memory 512m --cpus 0.5 axiom
+          for _ in $(seq 60); do curl -fs localhost:8000/healthz && break || sleep 1; done
+          curl -fs localhost:8000/readyz | tee ready.json
+          grep -q '"policy":true' ready.json
+          grep -q '"evaluation":true' ready.json
+          run=$(curl -fs localhost:8000/api/runs -H 'Content-Type: application/json' \
+            -d '{"num_ppo": 4}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["run_id"])')
+          curl -fs localhost:8000/api/runs/$run/step -H 'Content-Type: application/json' \
+            -d '{"steps": 100}' > /dev/null
+          curl -fs localhost:8000/api/runs/$run/interventions -H 'Content-Type: application/json' \
+            -d '{"kind": "stimulus", "amount": 100}' | grep -q '"minted":4000'
+          test "$(docker exec axiom id -u)" = 10001
+      - if: failure()
+        run: docker logs axiom

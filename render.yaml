@@ -1,0 +1,15 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: axiom-market
+    runtime: docker
+    plan: free
+    branch: main
+    healthCheckPath: /healthz
+    envVars:
+      - key: AXIOM_ENV
+        value: production
+      - key: AXIOM_MAX_RUNS
+        value: "30"
+      - key: AXIOM_MAX_CONCURRENT_JOBS
+        value: "2"
