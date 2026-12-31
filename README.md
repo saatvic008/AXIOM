@@ -157,7 +157,7 @@ CI runs all of them on every push, requires 85% coverage (currently 97%), checks
 
 ## Deployment
 
-The demo runs on Render's free plan from [Dockerfile](Dockerfile). [render.yaml](render.yaml) describes the service: create a Blueprint in Render, choose this repository and apply it. It needs no secrets. `/healthz` reports the deployed commit, and `/readyz` reports whether the simulator, policy and recorded results are available.
+The demo runs on Render's free plan from [Dockerfile](Dockerfile). [render.yaml](render.yaml) describes the service: create a Blueprint in Render, choose this repository and apply it. It needs no secrets. Pushes deploy automatically only if the repository is connected through Render's GitHub app; otherwise use *Manual Deploy*. `/healthz` reports the deployed commit, and `/readyz` reports whether the simulator, policy and recorded results are available.
 
 ## License
 

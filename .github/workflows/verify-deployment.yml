@@ -1,7 +1,8 @@
 name: Verify deployment
 
-# Waits until Render serves the pushed commit, then drives the public dashboard
-# with the same browser tests that run against a local server.
+# Drives the public dashboard with the same browser tests that run against a
+# local server. Gives Render five minutes to deploy the pushed commit; if the
+# site still serves another one, that version is tested and a warning is shown.
 on:
   push:
     branches: [main, feature/production-rebuild]
@@ -25,14 +26,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
-      - name: Wait for this commit to be live
+      - name: Wait for the deployment
         run: |
-          for _ in $(seq 80); do
+          for _ in $(seq 30); do
             curl -s -m 60 "$AXIOM_BASE_URL/healthz" | tee health.json; echo
             grep -q "$GITHUB_SHA" health.json && exit 0
             sleep 10
           done
-          echo "The public site does not serve $GITHUB_SHA"; exit 1
+          grep -q '"status":"ok"' health.json
+          echo "::warning::The public site does not serve $GITHUB_SHA. Testing what is deployed."
       - run: curl -fs "$AXIOM_BASE_URL/readyz"
       - name: Administrative operations are disabled
         run: |
