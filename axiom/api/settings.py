@@ -22,6 +22,7 @@ class Settings:
     max_concurrent_jobs: int = 2
     lock_timeout_seconds: float = 10.0
     max_body_bytes: int = 16_384
+    commit: str | None = None  # set by Render, reported by /healthz
     admin_token: str | None = None  # admin endpoints stay disabled without it
 
     @property
@@ -55,5 +56,6 @@ class Settings:
             run_ttl_seconds=integer("RUN_TTL_SECONDS", cls.run_ttl_seconds, 10, 86_400),
             max_run_steps=integer("MAX_RUN_STEPS", cls.max_run_steps, 10, 100_000),
             max_concurrent_jobs=integer("MAX_CONCURRENT_JOBS", cls.max_concurrent_jobs, 1, 64),
+            commit=env.get("RENDER_GIT_COMMIT"),
             admin_token=token,
         )

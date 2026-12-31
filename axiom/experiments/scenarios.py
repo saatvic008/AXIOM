@@ -39,5 +39,11 @@ SCENARIOS: dict[str, Scenario] = {
             shock=("supply_shock", {"multiplier": 0.5}),
             seen_in_training=False,
         ),
+        Scenario(
+            "no_trend_followers",
+            "The ten trend followers are removed from the market.",
+            {"num_trend": 0},
+            seen_in_training=False,
+        ),
     )
 }

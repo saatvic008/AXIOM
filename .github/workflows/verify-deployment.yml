@@ -1,0 +1,44 @@
+name: Verify deployment
+
+# Waits until Render serves the pushed commit, then drives the public dashboard
+# with the same browser tests that run against a local server.
+on:
+  push:
+    branches: [main, feature/production-rebuild]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-deployment
+  cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1"
+  AXIOM_BASE_URL: https://axiom-market.onrender.com
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - name: Wait for this commit to be live
+        run: |
+          for _ in $(seq 80); do
+            curl -s -m 60 "$AXIOM_BASE_URL/healthz" | tee health.json; echo
+            grep -q "$GITHUB_SHA" health.json && exit 0
+            sleep 10
+          done
+          echo "The public site does not serve $GITHUB_SHA"; exit 1
+      - run: curl -fs "$AXIOM_BASE_URL/readyz"
+      - name: Administrative operations are disabled
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$AXIOM_BASE_URL/api/admin/evaluations" \
+            -H 'Content-Type: application/json' -d '{"strategy": "hold"}')
+          test "$code" = 403
+      - run: uv sync
+      - run: uv run playwright install --with-deps chrome
+      - run: uv run pytest -m e2e

@@ -157,7 +157,7 @@ export function timeChart(host, { steps, series, markers = [], format, bars = fa
   if (series.length > 1) legend(host, series);
 }
 
-function legend(host, series) {
+function legend(host, series, dots = false) {
   let node = host.nextElementSibling;
   if (!node?.classList.contains("legend")) {
     node = document.createElement("div");
@@ -171,7 +171,11 @@ function legend(host, series) {
     ...series.map(({ key, label }) => {
       const item = document.createElement("span");
       const swatch = el("svg", { viewBox: "0 0 18 10", "aria-hidden": "true" });
-      swatch.append(el("path", { d: "M1 5H17", class: `line s-${key}` }));
+      swatch.append(
+        dots
+          ? el("circle", { cx: 9, cy: 5, r: 5, class: `f-${key}` })
+          : el("path", { d: "M1 5H17", class: `line s-${key}` }),
+      );
       item.append(swatch, label);
       return item;
     }),
@@ -227,14 +231,35 @@ export function distribution(host, agents, reference) {
   replaceSvg(host, svg);
 }
 
+function groupLabel(text, angle, center, radius, fontSize) {
+  const x = center + (radius + 26) * Math.cos(angle);
+  const y = center + (radius + 26) * Math.sin(angle);
+  const side = Math.cos(angle);
+  const vertical = Math.abs(side) < 0.35;
+  const label = el("text", {
+    class: "name",
+    x,
+    y: y + (Math.sin(angle) > 0.7 ? 12 : 4),
+    "text-anchor": vertical ? "middle" : side > 0 ? "start" : "end",
+  });
+  label.style.fontSize = `${fontSize}px`;
+  // Two-word labels wrap at the sides.
+  (vertical ? [text] : text.split(" ")).forEach((word, i) =>
+    label.append(el("tspan", { x, dy: i ? fontSize * 1.15 : 0 }, word)),
+  );
+  return label;
+}
+
 /** Agents on a circle, grouped by strategy. Trades are chords. */
 export function ring(host, agents, edges, fresh) {
   const size = 600;
   const center = size / 2;
-  const radius = 190;
-  // Keep labels readable when the drawing is scaled down.
+  // Text is sized for the screen, so it needs more room when the drawing is small.
+  // Below 480 pixels the labels move to a legend.
   const scale = Math.min(host.clientWidth, 620) / (size - 20);
   const fontSize = 13 / scale;
+  const labelled = host.clientWidth >= 480;
+  const radius = labelled ? center - 40 - 7 * fontSize : 225;
   const groups = ORDER.map((key) => [key, agents.filter((a) => a.strategy === key)]).filter(
     ([, members]) => members.length,
   );
@@ -272,21 +297,7 @@ export function ring(host, agents, edges, fresh) {
       dots.push(dot);
       angle += slot;
     }
-    const middle = (start + angle) / 2;
-    const lx = center + (radius + 26) * Math.cos(middle);
-    const ly = center + (radius + 26) * Math.sin(middle);
-    const side = Math.cos(middle);
-    const label = el("text", {
-      class: "name",
-      x: lx,
-      y: ly + (Math.sin(middle) > 0.7 ? 12 : 4),
-      "text-anchor": Math.abs(side) < 0.35 ? "middle" : side > 0 ? "start" : "end",
-    });
-    label.style.fontSize = `${fontSize}px`;
-    // Two-word labels wrap so that they stay inside the drawing at the sides.
-    const words = Math.abs(side) < 0.35 ? [LABELS[key]] : LABELS[key].split(" ");
-    words.forEach((word, i) => label.append(el("tspan", { x: lx, dy: i ? fontSize * 1.15 : 0 }, word)));
-    dots.push(label);
+    if (labelled) dots.push(groupLabel(LABELS[key], (start + angle) / 2, center, radius, fontSize));
     angle += gap;
   }
   const heaviest = Math.max(...edges.map((e) => e.units), 1);
@@ -304,6 +315,7 @@ export function ring(host, agents, edges, fresh) {
   });
   svg.append(el("path", { d: fresh.map(chord).join(""), class: "fresh" }), ...dots);
   replaceSvg(host, svg);
+  legend(host, labelled ? [] : groups.map(([key]) => ({ key, label: LABELS[key] })), true);
 }
 
 /** Mean and 95% interval per strategy on one shared scale. */

@@ -26,7 +26,7 @@
     "validate_every": 5,
     "validation_episodes": 20
   },
-  "wall_clock_seconds": 456.4,
+  "wall_clock_seconds": 393.3,
   "env_steps": 120000,
   "agent_decisions": 480000,
   "best_validation_return": 0.06210503125,
@@ -138,7 +138,7 @@
     {
       "iteration": 21,
       "env_steps": 42000,
-      "episode_reward": 12.039986322750003
+      "episode_reward": 12.039986322750002
     },
     {
       "iteration": 22,

@@ -118,9 +118,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Service ----------------------------------------------------------------
 
     @app.get("/healthz", tags=["service"])
-    def health() -> dict[str, str]:
+    def health() -> dict[str, str | None]:
         """The process is alive."""
-        return {"status": "ok", "version": __version__}
+        return {"status": "ok", "version": __version__, "commit": settings.commit}
 
     @app.get("/readyz", tags=["service"])
     def ready() -> JSONResponse:

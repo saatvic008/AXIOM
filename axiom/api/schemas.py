@@ -82,7 +82,9 @@ Intervention = Annotated[
 
 class EvaluationRequest(Request):
     strategy: Literal["ppo", "hold", "random", "trend", "contrarian", "market_maker"]
-    scenario: Literal["normal", "tax", "price_shock", "supply_shock"] = "normal"
+    scenario: Literal["normal", "tax", "price_shock", "supply_shock", "no_trend_followers"] = (
+        "normal"
+    )
     num_seeds: int = Field(3, ge=1, le=10)
 
 

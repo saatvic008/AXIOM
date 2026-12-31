@@ -104,3 +104,13 @@ def test_packaged_results_match_the_packaged_policy():
         assert value == pytest.approx(recorded[index], abs=1e-5)
     packaged = NumpyPolicy.load(ARTIFACTS / "policy.npz")
     assert packaged.metadata in evaluation["design"]["policies"]
+
+
+def test_readme_reports_the_recorded_results():
+    readme = (ARTIFACTS.parent.parent / "README.md").read_text()
+    evaluation = json.loads((ARTIFACTS / "evaluation.json").read_text())
+    for scenario in evaluation["scenarios"].values():
+        for name in ("ppo", *BASELINES):
+            mean = scenario["strategies"][name]["trading_return"]["mean"]
+            text = f"{'+' if mean >= 0 else '−'}{abs(mean):.1%}"  # noqa: RUF001
+            assert text in readme, f"{name}: {text}"

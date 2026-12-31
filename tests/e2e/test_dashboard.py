@@ -149,7 +149,7 @@ def test_errors_are_shown_and_recoverable(page):
 
 def test_recorded_results_are_labelled(page):
     expect(page.locator("#eval-intro")).to_contain_text("recorded, not computed live")
-    assert page.locator("#eval-charts svg").count() == 4
+    assert page.locator("#eval-charts svg").count() == 5
 
 
 def test_phone_layout_does_not_overflow(browser, base_url):

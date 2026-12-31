@@ -26,322 +26,322 @@
     "validate_every": 5,
     "validation_episodes": 20
   },
-  "wall_clock_seconds": 416.6,
+  "wall_clock_seconds": 376.2,
   "env_steps": 120000,
   "agent_decisions": 480000,
-  "best_validation_return": 0.06827278125,
+  "best_validation_return": 0.06831315624999998,
   "curve": [
     {
       "iteration": 1,
       "env_steps": 2000,
-      "episode_reward": -34.474628710000005
+      "episode_reward": -36.80275433749999
     },
     {
       "iteration": 2,
       "env_steps": 4000,
-      "episode_reward": -38.246904695625005
+      "episode_reward": -39.308595448125
     },
     {
       "iteration": 3,
       "env_steps": 6000,
-      "episode_reward": -33.75930985666667
+      "episode_reward": -35.388625065
     },
     {
       "iteration": 4,
       "env_steps": 8000,
-      "episode_reward": -31.485032844375002
+      "episode_reward": -31.698008085625
     },
     {
       "iteration": 5,
       "env_steps": 10000,
-      "episode_reward": -27.748885924750002,
-      "validation_return": 0.05281215625
+      "episode_reward": -28.281712099999996,
+      "validation_return": 0.02522759375
     },
     {
       "iteration": 6,
       "env_steps": 12000,
-      "episode_reward": -23.651617490416665
+      "episode_reward": -24.711062687083327
     },
     {
       "iteration": 7,
       "env_steps": 14000,
-      "episode_reward": -21.235921319285715
+      "episode_reward": -21.96899960553572
     },
     {
       "iteration": 8,
       "env_steps": 16000,
-      "episode_reward": -19.538820727968748
+      "episode_reward": -20.431247477812498
     },
     {
       "iteration": 9,
       "env_steps": 18000,
-      "episode_reward": -17.58786980625
+      "episode_reward": -18.583469150555555
     },
     {
       "iteration": 10,
       "env_steps": 20000,
-      "episode_reward": -15.9520193815,
-      "validation_return": 0.02286934375000001
+      "episode_reward": -17.349631215250003,
+      "validation_return": 0.028489062500000002
     },
     {
       "iteration": 11,
       "env_steps": 22000,
-      "episode_reward": -12.14054527475
+      "episode_reward": -13.176170501125
     },
     {
       "iteration": 12,
       "env_steps": 24000,
-      "episode_reward": -7.4060884917499985
+      "episode_reward": -8.309940620749998
     },
     {
       "iteration": 13,
       "env_steps": 26000,
-      "episode_reward": -3.7817329401249986
+      "episode_reward": -4.881514794749998
     },
     {
       "iteration": 14,
       "env_steps": 28000,
-      "episode_reward": 0.21427597437500182
+      "episode_reward": -1.1897789239999985
     },
     {
       "iteration": 15,
       "env_steps": 30000,
-      "episode_reward": 2.2492068066250015,
-      "validation_return": 0.0484035
+      "episode_reward": 0.9490401561250017,
+      "validation_return": 0.046730156249999995
     },
     {
       "iteration": 16,
       "env_steps": 32000,
-      "episode_reward": 3.949298541375001
+      "episode_reward": 3.0067918057500016
     },
     {
       "iteration": 17,
       "env_steps": 34000,
-      "episode_reward": 5.483220888875001
+      "episode_reward": 4.570055129750002
     },
     {
       "iteration": 18,
       "env_steps": 36000,
-      "episode_reward": 7.038048805625002
+      "episode_reward": 6.681291402875002
     },
     {
       "iteration": 19,
       "env_steps": 38000,
-      "episode_reward": 8.157333976500002
+      "episode_reward": 8.336203074125002
     },
     {
       "iteration": 20,
       "env_steps": 40000,
-      "episode_reward": 9.82614330375,
-      "validation_return": 0.06827278125
+      "episode_reward": 10.544598248749999,
+      "validation_return": 0.06015221875000001
     },
     {
       "iteration": 21,
       "env_steps": 42000,
-      "episode_reward": 10.988553719375002
+      "episode_reward": 11.777723076375002
     },
     {
       "iteration": 22,
       "env_steps": 44000,
-      "episode_reward": 12.277175752625
+      "episode_reward": 13.276073393625001
     },
     {
       "iteration": 23,
       "env_steps": 46000,
-      "episode_reward": 12.777250509999998
+      "episode_reward": 14.70439667375
     },
     {
       "iteration": 24,
       "env_steps": 48000,
-      "episode_reward": 12.3635565915
+      "episode_reward": 14.161345952125005
     },
     {
       "iteration": 25,
       "env_steps": 50000,
-      "episode_reward": 12.533393364250001,
-      "validation_return": 0.055887062499999994
+      "episode_reward": 14.278353766125,
+      "validation_return": 0.0634791875
     },
     {
       "iteration": 26,
       "env_steps": 52000,
-      "episode_reward": 13.080458315875001
+      "episode_reward": 15.283800206125
     },
     {
       "iteration": 27,
       "env_steps": 54000,
-      "episode_reward": 14.101577933624998
+      "episode_reward": 16.18957711975
     },
     {
       "iteration": 28,
       "env_steps": 56000,
-      "episode_reward": 14.031887049999998
+      "episode_reward": 15.691859695624998
     },
     {
       "iteration": 29,
       "env_steps": 58000,
-      "episode_reward": 14.116673117
+      "episode_reward": 15.5398561445
     },
     {
       "iteration": 30,
       "env_steps": 60000,
-      "episode_reward": 13.910060457750001,
-      "validation_return": 0.06223415624999999
+      "episode_reward": 15.032371774249999,
+      "validation_return": 0.06831315624999998
     },
     {
       "iteration": 31,
       "env_steps": 62000,
-      "episode_reward": 13.974704711
+      "episode_reward": 14.928890092875
     },
     {
       "iteration": 32,
       "env_steps": 64000,
-      "episode_reward": 13.985010645750004
+      "episode_reward": 14.698764441625
     },
     {
       "iteration": 33,
       "env_steps": 66000,
-      "episode_reward": 13.696162706250002
+      "episode_reward": 13.712003944000001
     },
     {
       "iteration": 34,
       "env_steps": 68000,
-      "episode_reward": 15.119510509374999
+      "episode_reward": 15.230082798625
     },
     {
       "iteration": 35,
       "env_steps": 70000,
-      "episode_reward": 16.500601656375,
-      "validation_return": 0.06010096875
+      "episode_reward": 17.08373239475,
+      "validation_return": 0.05764453125
     },
     {
       "iteration": 36,
       "env_steps": 72000,
-      "episode_reward": 16.8886263885
+      "episode_reward": 16.711303557125003
     },
     {
       "iteration": 37,
       "env_steps": 74000,
-      "episode_reward": 16.53146980425
+      "episode_reward": 16.335090661375006
     },
     {
       "iteration": 38,
       "env_steps": 76000,
-      "episode_reward": 18.570681417
+      "episode_reward": 18.4829759575
     },
     {
       "iteration": 39,
       "env_steps": 78000,
-      "episode_reward": 19.6086519045
+      "episode_reward": 19.203745343625002
     },
     {
       "iteration": 40,
       "env_steps": 80000,
-      "episode_reward": 20.9852341985,
-      "validation_return": 0.05506856250000001
+      "episode_reward": 20.601025979874997,
+      "validation_return": 0.06361065625000001
     },
     {
       "iteration": 41,
       "env_steps": 82000,
-      "episode_reward": 20.770903274125004
+      "episode_reward": 20.2688926335
     },
     {
       "iteration": 42,
       "env_steps": 84000,
-      "episode_reward": 20.504843993375
+      "episode_reward": 19.387805439875002
     },
     {
       "iteration": 43,
       "env_steps": 86000,
-      "episode_reward": 21.815413126875
+      "episode_reward": 20.961423755625002
     },
     {
       "iteration": 44,
       "env_steps": 88000,
-      "episode_reward": 20.91730704475
+      "episode_reward": 20.091072559999997
     },
     {
       "iteration": 45,
       "env_steps": 90000,
-      "episode_reward": 19.878290318750004,
-      "validation_return": 0.06114134375000001
+      "episode_reward": 19.027377244249998,
+      "validation_return": 0.06506037499999999
     },
     {
       "iteration": 46,
       "env_steps": 92000,
-      "episode_reward": 20.047557008500004
+      "episode_reward": 19.334554276875
     },
     {
       "iteration": 47,
       "env_steps": 94000,
-      "episode_reward": 20.494940414124997
+      "episode_reward": 19.71730876175
     },
     {
       "iteration": 48,
       "env_steps": 96000,
-      "episode_reward": 20.553085534625
+      "episode_reward": 19.243776135500003
     },
     {
       "iteration": 49,
       "env_steps": 98000,
-      "episode_reward": 20.153100253250003
+      "episode_reward": 18.958524674499998
     },
     {
       "iteration": 50,
       "env_steps": 100000,
-      "episode_reward": 19.33682839625,
-      "validation_return": 0.06545765625
+      "episode_reward": 18.038615578250003,
+      "validation_return": 0.06465912500000001
     },
     {
       "iteration": 51,
       "env_steps": 102000,
-      "episode_reward": 19.6482573875
+      "episode_reward": 18.191147552125003
     },
     {
       "iteration": 52,
       "env_steps": 104000,
-      "episode_reward": 20.8020074145
+      "episode_reward": 19.734353745250004
     },
     {
       "iteration": 53,
       "env_steps": 106000,
-      "episode_reward": 19.8384249755
+      "episode_reward": 18.896378255125004
     },
     {
       "iteration": 54,
       "env_steps": 108000,
-      "episode_reward": 20.522197305875
+      "episode_reward": 19.456073122125005
     },
     {
       "iteration": 55,
       "env_steps": 110000,
-      "episode_reward": 20.733431793000005,
-      "validation_return": 0.0671574375
+      "episode_reward": 19.164721828125003,
+      "validation_return": 0.062337406250000005
     },
     {
       "iteration": 56,
       "env_steps": 112000,
-      "episode_reward": 20.760041834875
+      "episode_reward": 19.271706254625002
     },
     {
       "iteration": 57,
       "env_steps": 114000,
-      "episode_reward": 21.204190617500004
+      "episode_reward": 19.406837098500006
     },
     {
       "iteration": 58,
       "env_steps": 116000,
-      "episode_reward": 20.9196266555
+      "episode_reward": 19.379062572625
     },
     {
       "iteration": 59,
       "env_steps": 118000,
-      "episode_reward": 21.652598616375002
+      "episode_reward": 20.227349172250005
     },
     {
       "iteration": 60,
       "env_steps": 120000,
-      "episode_reward": 21.901040487,
-      "validation_return": 0.06489268749999999
+      "episode_reward": 20.8073951935,
+      "validation_return": 0.06421946874999998
     }
   ]
 }

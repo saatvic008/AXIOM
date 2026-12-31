@@ -329,7 +329,7 @@ function renderAccounts(agents) {
 
 // Recorded evaluation -------------------------------------------------------
 
-const SCENARIO_NAMES = { normal: "Normal market", tax: "1% tax", price_shock: "Price shock", supply_shock: "Supply shock" };
+const SCENARIO_NAMES = { normal: "Normal market", tax: "1% tax", price_shock: "Price shock", supply_shock: "Supply shock", no_trend_followers: "No trend followers" };
 
 function renderEvaluation() {
   const { evaluation } = state;

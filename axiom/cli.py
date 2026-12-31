@@ -115,6 +115,8 @@ def _serve(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    from axiom.experiments.scenarios import SCENARIOS
+
     parser = argparse.ArgumentParser(prog="axiom", description="Multi-agent market simulator")
     commands = parser.add_subparsers(dest="command", required=True)
     default_policy = Path(__file__).parent / "artifacts" / "policy.npz"
@@ -164,9 +166,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="policies trained with coalition rewards, for the ablation",
     )
     p.add_argument("--seeds", type=int, default=100)
-    p.add_argument(
-        "--scenarios", nargs="+", choices=["normal", "tax", "price_shock", "supply_shock"]
-    )
+    p.add_argument("--scenarios", nargs="+", choices=list(SCENARIOS))
     p.add_argument("--output", default="results/evaluation.json")
     p.add_argument("--workers", type=int, default=os.cpu_count() or 1)
     p.set_defaults(run=_evaluate)
